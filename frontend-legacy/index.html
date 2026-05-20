@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" ng-app="catalogApp">
+<head>
+  <meta charset="utf-8">
+  <title>Catalog — legacy UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>{{ appName }}</h1>
+      <nav>
+        <a href="#!/products">Products</a>
+        <a href="#!/checkout">Place an order</a>
+      </nav>
+    </header>
+
+    <div ng-view></div>
+  </div>
+
+  <script src="vendor/angular.min.js"></script>
+  <script src="vendor/angular-route.min.js"></script>
+  <script src="app.js"></script>
+  <script src="app/catalog-api.factory.js"></script>
+  <script src="app/products.controller.js"></script>
+  <script src="app/checkout.controller.js"></script>
+</body>
+</html>

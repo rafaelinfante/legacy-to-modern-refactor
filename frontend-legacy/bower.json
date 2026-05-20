@@ -1,0 +1,11 @@
+{
+  "name": "catalog-frontend-legacy",
+  "description": "Legacy AngularJS client for the catalog API",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "angular": "1.8.3",
+    "angular-route": "1.8.3"
+  }
+}

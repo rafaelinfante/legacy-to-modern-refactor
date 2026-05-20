@@ -1,0 +1,25 @@
+<section>
+  <h2>Place an order</h2>
+
+  <form class="checkout" ng-submit="submit()">
+    <label>SKU
+      <input type="text" ng-model="form.sku" placeholder="BOOK-CLEAN-ARCH" required>
+    </label>
+    <label>Quantity
+      <input type="number" ng-model="form.quantity" min="1" required>
+    </label>
+    <button type="submit">Place order</button>
+  </form>
+
+  <p class="error" ng-if="error">{{ error }}</p>
+
+  <div class="order" ng-if="order">
+    <h3>Order #{{ order.id }} — {{ order.status }}</h3>
+    <p>{{ order.customerName }} · total {{ (order.totalCents / 100) | currency:'€' }}</p>
+    <ul>
+      <li ng-repeat="item in order.items">
+        {{ item.quantity }} &times; {{ item.productName }} ({{ (item.lineTotalCents / 100) | currency:'€' }})
+      </li>
+    </ul>
+  </div>
+</section>
