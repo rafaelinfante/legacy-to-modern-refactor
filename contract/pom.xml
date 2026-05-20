@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>net.rafaelinfante</groupId>
+        <artifactId>legacy-to-modern-refactor</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>catalog-contract</artifactId>
+    <name>catalog-contract</name>
+    <description>
+        HTTP-level acceptance scenarios run against both the legacy and the modern API to prove
+        they behave identically. The scenarios live in main sources so each app module can extend
+        them from its own test classpath.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+        </dependency>
+    </dependencies>
+</project>
