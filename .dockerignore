@@ -1,0 +1,11 @@
+**/target/
+**/node_modules/
+**/dist/
+**/.angular/
+.git/
+.idea/
+*.iml
+
+# The API image (root context) does not need the front ends — they have their own images.
+frontend-modern/
+frontend-legacy/

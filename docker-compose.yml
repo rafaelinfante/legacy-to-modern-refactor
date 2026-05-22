@@ -1,0 +1,68 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-catalog}
+      MYSQL_USER: ${MYSQL_USER:-catalog}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-catalog}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  # --- the modern stack: Spring Boot on MySQL, fronted by Angular ---
+  backend-modern:
+    build:
+      context: .
+      dockerfile: backend-modern/Dockerfile
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-catalog}
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-catalog}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-catalog}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080' 2>/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  frontend-modern:
+    build:
+      context: ./frontend-modern
+    depends_on:
+      backend-modern:
+        condition: service_healthy
+    ports:
+      - "80:80"
+
+  # --- the legacy stack: Spring MVC WAR on Tomcat 9 (H2), fronted by AngularJS ---
+  backend-legacy:
+    build:
+      context: .
+      dockerfile: backend-legacy/Dockerfile
+    ports:
+      - "8081:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080' 2>/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  frontend-legacy:
+    build:
+      context: ./frontend-legacy
+    depends_on:
+      backend-legacy:
+        condition: service_healthy
+    ports:
+      - "8090:80"
