@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build and verify
+        run: mvn -B -ntp clean verify
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          files: coverage/target/site/jacoco-aggregate/jacoco.xml
+          fail_ci_if_error: false
+
+  frontend-modern:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-modern
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend-modern/package-lock.json
+
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build
+
+  frontend-legacy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-legacy
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Syntax-check the AngularJS sources
+        run: |
+          node --check app.js
+          for f in app/*.js; do node --check "$f"; done
