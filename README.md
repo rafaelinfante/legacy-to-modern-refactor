@@ -91,21 +91,40 @@ curl -s localhost:8080/api/reports/top-products
 
 ## Backend migration, decision by decision
 
-The same request flow, before and after:
+The same request flow, before and after.
 
-```
-LEGACY  backend-legacy  ·  WAR on Tomcat 9  ·  javax.*
-  browser ──/api──▶ DispatcherServlet ─▶ @Controller ─▶ @Service (@Transactional)
-                      └─▶ HibernateDaoSupport + HibernateTemplate
-                            └─▶ HQL · DetachedCriteria ─▶ SessionFactory ─▶ H2
-  schema: hbm2ddl + import.sql   ·   lazy loads kept open by OpenSessionInViewFilter
+**Legacy** — a WAR on Tomcat 9, `javax.*`:
 
-MODERN  backend-modern  ·  executable JAR (embedded Tomcat 10)  ·  jakarta.*
-  browser ──/api──▶ @RestController (records, ProblemDetail) ─▶ @Service (@Transactional)
-                      ├─▶ Spring Data JPA + Specifications ─▶ EntityManager ─▶ MySQL / H2
-                      └─▶ outbox_event (same tx)  ◀─ @Scheduled relay ─▶ event listener
-  schema owned by Flyway   ·   DTOs mapped by MapStruct   ·   OpenAPI / Swagger UI
+```mermaid
+flowchart LR
+  browser["browser"] -->|"/api"| ds["DispatcherServlet"]
+  ds --> ctl["@Controller"]
+  ctl --> svc["@Service<br/>@Transactional"]
+  svc --> dao["HibernateDaoSupport<br/>HibernateTemplate"]
+  dao --> q["HQL · DetachedCriteria"]
+  q --> sf["SessionFactory"]
+  sf --> db[("H2")]
 ```
+
+Schema comes from `hbm2ddl` + `import.sql`, and lazy loads are kept open by an `OpenSessionInViewFilter`.
+
+**Modern** — an executable JAR (embedded Tomcat 10), `jakarta.*`:
+
+```mermaid
+flowchart LR
+  browser["browser"] -->|"/api"| rc["@RestController<br/>records · ProblemDetail"]
+  rc --> svc["@Service<br/>@Transactional"]
+  svc --> jpa["Spring Data JPA<br/>+ Specifications"]
+  jpa --> em["EntityManager"]
+  em --> db[("MySQL")]
+  svc -.->|"same tx"| ob[("outbox_event")]
+  ob --> relay["@Scheduled relay"]
+  relay --> lis["event listener"]
+  classDef seam fill:#fde68a,stroke:#b45309,color:#3b2f00;
+  class ob,relay,lis seam;
+```
+
+Schema is owned by Flyway, DTOs are mapped by MapStruct, and the API is documented with OpenAPI / Swagger UI. The highlighted path is the [event-driven seam](#an-event-driven-seam-modern-backend) the legacy backend never had.
 
 Each row below is something that changed and why:
 
